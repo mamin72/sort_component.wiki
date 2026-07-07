@@ -106,9 +106,14 @@ import { myComponent } from "sort_component";
 
 const sorted = myComponent.SortData(rows, rules);
 const table = new myComponent.SortableTable({ data: jsonString, columns });
+
+// Short aliases
+const sorted2 = myComponent.Sort(rows, rules);
+const table2 = new myComponent.Table({ data: jsonString, columns });
 ```
 
 Compatibility aliases:
 
-- `myComponent.SortDate` (same as `SortData`)
+- `myComponent.Sort` (same as `SortData`)
+- `myComponent.Table` (same as `SortableTable`)
 - `myComponet` (typo-compatible alias)
