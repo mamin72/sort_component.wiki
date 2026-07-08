@@ -178,6 +178,125 @@ Selection helpers:
 - read helpers: `getSelectedRows`, `getSelectedFilteredRows`, `getSelectedPaginatedRows`, `getSelectionInfo`
 - clear helpers: `setSelectedRowKeys`, `clearSelection`
 
+## CSV Export
+
+Export the table state to CSV text with configurable scope and formatting.
+
+```ts
+const csvAll = table.exportCsv();
+const csvFiltered = table.exportCsv({ scope: "filtered" });
+const csvPaginated = table.exportCsv({ scope: "paginated", delimiter: ";" });
+const csvSelected = table.exportCsv({ scope: "selected", includeHeaders: false });
+```
+
+Options:
+
+- `scope`: `all`, `filtered`, `sorted`, `paginated`, `selected`
+- `delimiter`: single-character delimiter, defaults to `,`
+- `includeHeaders`: defaults to `true`
+- `includeHiddenColumns`: defaults to `false`
+
+Notes:
+
+- Visible columns are exported by default
+- Hidden columns can be included explicitly
+- Values are exported using table display formatting and CSV-safe escaping
+
+## Formatter Presets
+
+The package also exports reusable formatter preset helpers for common regional defaults.
+
+```ts
+import { currencyPacks, createDateFormatterPreset, createDateTimeFormatterPreset, timezonePacks } from "sort_component";
+
+const amountColumn = {
+  key: "amount",
+  header: "Amount",
+  ...currencyPacks.usd
+};
+
+const createdColumn = {
+  key: "createdUtc",
+  header: "Created",
+  dataType: "datetime",
+  ...createDateTimeFormatterPreset("UK", "long", { convertUtcToClientLocal: false })
+};
+```
+
+Helpers:
+
+- `currencyPacks`, `localePacks`, `timezonePacks`
+- `createCurrencyPreset(currencyCode, decimalPlaces?)`
+- `createDateFormatterPreset(dateLocale, dateLength?, options?)`
+- `createDateTimeFormatterPreset(dateLocale, dateLength?, options?)`
+- `createTimezonePreset(convertUtcToClientLocal)`
+
+## Validation Helpers
+
+Reusable validation helpers are exported for stricter input handling.
+
+```ts
+import { assertCsvDelimiter, assertCurrencyCode, assertSupportedFormat, assertTableColumnConfig, assertValidRowKeyValue } from "sort_component";
+```
+
+Helpers:
+
+- `assertCsvDelimiter(delimiter)`
+- `assertCurrencyCode(code)`
+- `assertTableColumnConfig(column)`
+- `assertValidRowKeyValue(rowKey, value)`
+- `assertSupportedFormat(format, supportedFormats)`
+
+## Starter Templates
+
+Use starter templates for fast table and parse+sort bootstrapping.
+
+```ts
+import { createTableStarterTemplate, parseAndSortWithStarterTemplate } from "sort_component";
+
+const tableTemplate = createTableStarterTemplate({
+  data: [{ id: 1, fullName: "Alice", active: true }],
+  rowKey: "id",
+  initialSortRules: [{ columnKey: "fullName", direction: "asc" }]
+});
+
+const table = tableTemplate.createComponent();
+
+const sorted = parseAndSortWithStarterTemplate("name,amount\nA,2\nB,10", {
+  format: "csv",
+  sortBy: "amount",
+  direction: "desc",
+  mapper: (record) => ({
+    name: String(record.name),
+    amount: Number(record.amount)
+  })
+});
+```
+
+Helpers:
+
+- `createTableStarterTemplate(options)`
+- `createParseAndSortStarterTemplate(options)`
+- `parseAndSortWithStarterTemplate(input, options)`
+
+## Copy-Paste Examples
+
+```ts
+// Selector example
+const amountRule = { id: "amount", direction: "desc", selector: (row) => Number(row.amount) };
+
+// Formatter example
+const amountColumn = { key: "amount", header: "Amount", ...currencyPacks.usd };
+
+// Action example
+const actionColumn = createDefaultMuiActionColumn({
+  router: { navigate: (to) => router.navigate(to) },
+  getViewRoute: (row) => `/users/${row.id}`,
+  getEditRoute: (row) => `/users/${row.id}/edit`
+});
+```
+
+
 ## Supported Column Data Types
 
 - `text`
